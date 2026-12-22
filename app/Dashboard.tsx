@@ -1,6 +1,9 @@
+import Publishers from './Publishers'
+import {forecast} from '../lib/forecast.mjs'
+import MetaTrends from "./MetaTrends"
+import MetaFeed from './MetaFeed'
 import SourceFilter from './SourceFilter'
 import XTrends from "./XTrends"
-import MetaTrends from "./MetaTrends"
 import {useEffect,useMemo,useRef,useState} from 'react'
 import {Activity,Search,Download,RefreshCw,SlidersHorizontal,Bell,ChartNoAxesCombined,TrendingUp,MessageSquare,ShieldAlert,Hash,Users,Globe2,Video,Heart,ExternalLink,Radio,ChevronRight,Play,Bookmark,Eye,Newspaper,ChevronDown,Clock3,Check,Ellipsis,Settings2} from 'lucide-react'
 import {combine,countBy,graph,H,matches,pulses,changes} from '../lib/board.mjs'
@@ -30,7 +33,7 @@ function Plot({bins,lines}:{bins:any[],lines:string[]}){
 function exportRows(rows:any[]){
  const cell=(s:any)=>{const v=String(s??'');return '"'+(/^\s*[=+@\-\t\r]/.test(v)?"'":'')+v.replaceAll('"','""')+'"'}
  const csv=[['Published PKT','Type','Platform','Author','Content','Tone estimate','Interactions','Review','URL'],...rows.map(x=>[stamp(x.d),x.kind,x.platform,x.author,x.pending?'Covered for review':x.title,x.tone,x.total,x.flag,x.u])].map(row=>row.map(cell).join(',')).join('\r\n')
- const link=document.createElement('a');link.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));link.download='Lafzh-Pulse.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+ const link=document.createElement('a');link.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));link.download='IdeationPulse.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)
 }
 async function api(path:string,body?:any){
  const r=await fetch('/monitor/'+path,{method:body?'POST':'GET',cache:'no-store',redirect:'error',headers:body?{'X-Radar':path,'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined})
@@ -42,7 +45,9 @@ function Risk({connected,go,counts}:{connected:boolean,go:(s:string)=>void,count
  {connected?<><small>Only aggregate counts go to Gemini. Your project’s quota and billing apply.</small><button disabled={busy||!counts[1]} onClick={async()=>{B(true);try{set((await api('riskSummary',{counts,approved:true})).text)}catch(e:any){set(e.message)}finally{B(false)}}}>{busy?'Analyzing…':'Send counts to Gemini'}</button>{result&&<p>{result}</p>}</>:<button onClick={()=>go('Videos')}>Connect Gemini in video review</button>}</details>
 }
 export default function Dashboard({go}:{go:(s:string)=>void}){
- const [d,D]=useState<any>({}),[busy,B]=useState(true),[note,N]=useState(''),[q,Q]=useState(''),[period,P]=useState(24),[platform,setPlatform]=useState<string[]|null>(null),[tone,T]=useState('All tones'),[lang,L]=useState('All scripts'),[kind,K]=useState('All results'),[sort,S]=useState('Top results'),[saved,A]=useState<string[]>([]),[opened,O]=useState(''),[revealed,R]=useState(''),[chart,C]=useState('Mentions'),[terms,U]=useState(''),[limit,M]=useState(35),[extra,X]=useState(false),[author,G]=useState('')
+ const [d,D]=useState<any>({}),[busy,B]=useState(true),[note,N]=useState(''),[q,Q]=useState(''),[period,P]=useState(24),[platform,setPlatform]=useState<string[]|null>(null),[tone,T]=useState('All tones'),[lang,L]=useState('All scripts'),[kind,K]=useState('All results'),[sort,S]=useState('Top results'),[saved,A]=useState<string[]>([]),[opened,O]=useState(''),[revealed,R]=useState(''),[chart,C]=useState('Mentions'),[limit,M]=useState(35),[extra,X]=useState(false),[author,G]=useState('')
+ const [topic,setTopic]=useState('')
+ const [panel,showPanel]=useState('Overview')
  const feed=useRef<HTMLDivElement>(null)
  async function load(action='',body?:any){
  if(action!=='poll'){B(true);N('')}
@@ -55,7 +60,7 @@ export default function Dashboard({go}:{go:(s:string)=>void}){
  }catch{N('Could not update the dashboard. Check the connection and retry.')}finally{B(false)}
  }
  useEffect(()=>{
- try{A(JSON.parse(localStorage.getItem('pulsePins')||'[]'));U(localStorage.getItem('pulseCompare')||'')}catch{}
+ try{A(JSON.parse(localStorage.getItem('pulsePins')||'[]'))}catch{}
  load()
  const timer=setInterval(()=>load('poll'),60000);return()=>clearInterval(timer)
  },[])
@@ -76,38 +81,43 @@ export default function Dashboard({go}:{go:(s:string)=>void}){
  const tones=['Positive','Neutral','Negative'].map(l=>({l,n:rows.filter(x=>x.tone===l).length}))
  const pct=(n:number)=>count?Math.round(n*100/count):0
  const lead=period===3?signals.slice().sort((a:any,b:any)=>b.n-a.n)[0]:signals.find((g:any)=>g.rising)||signals[0],negative=changes(rows,at)
- const tracked=terms.split(/[,،]/).map(x=>x.trim()).filter(Boolean).slice(0,6).map(s=>({s,n:rows.filter(x=>matches(x,s)).length}))
- const totalTracked=tracked.reduce((n,x)=>n+x.n,0)
+ const scanAt=d.status?.at||at
+ const predictions=useMemo(()=>scanAt?forecast(all,d,scanAt):[],[all,d,scanAt])
  function reset(){Q('');K('All results');P(24);L('All scripts');T('All tones');F('All sources');G('')}
  function lookup(s:string){Q(q===s?'':s);if(window.innerWidth<900)feed.current?.scrollIntoView({block:'center'})}
  function choose(k:string){K(kind===k?'All results':k)}
  const counts=[period,count,...['News','Social','Videos'].map(k=>rows.filter(x=>x.kind===k).length),tones[2].n,tones[0].n,flagged.length,rising.length,interactions,eng.length,negative.latest.n,negative.prior.n]
  const summary=lead?<><b dir="auto">{lead.term}</b> appeared in <b>{lead.n} posts</b> from {lead.authors} accounts in the last three hours{period>=6?' compared with '+lead.prev+' in the previous three hours':''}.</>:<>No recent social terms in this selection.</>
  return <div className="board">
- <header><div className="shell topbar"><strong><b><Activity size={24}/></b>Lafzh<span>Pulse</span></strong><span className="country">Pakistan</span>
+ <header><div className="shell topbar"><strong><b><Activity size={24}/></b>Ideation<span>Pulse</span></strong><span className="country">Pakistan</span>
  <div className="spacer"/><button onClick={()=>go('Alerts')}><Bell/> {d.social?.connected?'Alerts on':'Set up alerts'}</button>
- <button className="outline" onClick={()=>exportRows(rows)} disabled={!count}><Download/>Export</button>
+
  <button className="refresh" onClick={()=>load('scan')} disabled={busy}><RefreshCw className={busy?'spin':''}/>{busy?'Updating':'Scan now'}</button></div></header>
  <main className="shell">
- <div className="bt"><div><h1>Monitoring dashboard</h1><small><Clock3 size={14}/> Hourly scans · Last full scan {stamp(d.status?.at)} PKT</small></div>
- <div className="row"><button onClick={()=>X(!extra)} className="outline"><SlidersHorizontal/>Filters</button>
- <select aria-label="Time range" value={period} onChange={e=>P(+e.target.value)}>{[3,6,12,24].map(h=><option value={h} key={h}>Last {h} hours</option>)}</select></div></div>
+ <div className="bt"><div><h1>{panel==='Overview'?'Pakistan overview':panel}</h1><small><Clock3 size={14}/> Last scan {stamp(d.status?.at)} PKT</small></div>
+ {panel==='Overview'&&<select aria-label="Time range" value={period} onChange={e=>P(+e.target.value)}>{[3,6,12,24].map(h=><option value={h} key={h}>Last {h} hours</option>)}</select>}</div>
+ <div className="deskTabs">{['Overview','Instagram & Facebook','X trends','Video highlights','Sources'].map(t=><button key={t} aria-pressed={panel===t} onClick={()=>showPanel(t)}>{t}{t==='Instagram & Facebook'&&<b>{d.meta?.rows?.length||0}</b>}</button>)}</div>
+ {panel==='Sources'&&<section className="sourceSetup">
+ <details><summary>Additional Instagram &amp; Facebook hashtag search</summary>
+ <MetaTrends data={d.metaTrends} enabled={!!d.videos?.configured?.includes('Apify')} api={api} refresh={()=>load('poll')}/>
+ </details>
  <Hourly d={d} refresh={()=>load()} alerts={()=>go("Alerts")}/>
- <ClipFetch done={name=>{P(24);F(name);K("Videos");G("");Q("");T("All tones");L("All scripts");load()}}/>
- <XTrends data={d.xTrends} enabled={!!d.videos?.configured?.includes("HourlyX")}/>
- <MetaTrends data={d.metaTrends} enabled={!!d.videos?.configured?.includes("Apify")} api={api} refresh={()=>load('poll')}/>
- <Charts chart={d.chart||[]} clips={all}/>
+ <ClipFetch done={name=>{P(24);F(name);K("Videos");G("");Q("");T("All tones");L("All scripts");showPanel("Overview");load()}}/></section>}
+ {panel==='X trends'&&<XTrends data={d.xTrends} enabled={!!d.videos?.configured?.includes("HourlyX")}/>}
+ {panel==='Video highlights'&&<Charts chart={d.chart||[]} clips={all}/>}
+ {panel==='Instagram & Facebook'&&<MetaFeed topic={topic} choose={setTopic} data={d.meta} api={api} refresh={()=>load('poll')}/>}
+ {panel==='Overview'&&<>
+ <div className="tiles">{[['Results',count,MessageSquare,'All results'],['Interactions',eng.length?fmt(interactions):'—',Heart,'Social'],['Rising',rising.length,TrendingUp,'Rising'],['To review',flagged.length,ShieldAlert,'Review']].map(([name,n,Icon,k]:any,i)=><button key={k} onClick={()=>{if(i===1){C('Interactions');document.querySelector('.board .plot')?.scrollIntoView({block:'center',behavior:'smooth'})}else{choose(k);feed.current?.scrollIntoView({block:'center',behavior:'smooth'})}}}><span><Icon/>{name}</span><b>{typeof n==='number'?fmt(n):n}</b></button>)}</div>
+ <Publishers data={d.publishers} refresh={()=>load("poll")}/>
  <div className="finder"><label><Search/><input type="search" placeholder="Search keywords, hashtags or authors" value={q} onChange={e=>Q(e.target.value)} aria-label="Search results"/></label>
+ <button className="outline" aria-expanded={extra} onClick={()=>X(!extra)}><SlidersHorizontal/>Filters{[platform!==null,kind!=='All results',tone!=='All tones',!!author,lang!=='All scripts'].filter(Boolean).length?' •':''}</button>
+ <button className="outline" onClick={()=>exportRows(rows)} disabled={!count}><Download/>Export</button>
+ {(q||platform||kind!=='All results'||tone!=='All tones'||author||lang!=='All scripts')&&<button onClick={reset}>Reset</button>}</div>
+ {extra&&<div className="bf">
  <SourceFilter counts={sourceCounts} value={platform} apply={setPlatform}/>
  {[[kind,K,sources],[tone,T,['All tones',...tones.map(t=>t.l)]]].map(([value,fn,opts]:any)=><select aria-label={opts[0]} key={opts[0]} onChange={e=>fn(e.target.value)} value={value}>{opts.map((o:string)=><option key={o}>{o}</option>)}</select>)}
- <button onClick={reset}>Reset</button></div>
- {(extra||author||lang!=='All scripts')&&<div className="bf"><select aria-label="Writing system" value={lang} onChange={e=>L(e.target.value)}><option>All scripts</option><option>Urdu script</option><option>Other scripts</option></select><select aria-label="Author" value={author} onChange={e=>G(e.target.value)}><option value="">All authors</option>{countBy(all,'author').map(([s]:any)=><option key={s}>{s}</option>)}</select><span>Combine terms with AND or OR. Use AND -word to exclude.</span></div>}
+ <select aria-label="Writing system" value={lang} onChange={e=>L(e.target.value)}><option>All scripts</option><option>Urdu script</option><option>Other scripts</option></select><select aria-label="Author" value={author} onChange={e=>G(e.target.value)}><option value="">All authors</option>{countBy(all,'author').map(([s]:any)=><option key={s}>{s}</option>)}</select><span>Combine terms with AND or OR. Use AND -word to exclude.</span></div>}
  {note&&<p className="notice" role="status">{note}</p>}
- <section className="crossBox"><h2><TrendingUp/>Cross-platform trends · Pakistan</h2>
- <small>All sources · Last 3 hours vs previous 3 · 4+ mentions, 3 authors, 2 platforms and at least double the previous count. {d.social?.connected?'Telegram paired.':'Telegram needs pairing.'}</small>
- {d.cross?.map((x:any)=><button key={x.term} onClick={()=>{reset();Q(x.term)}}><strong dir="auto">{x.term}</strong><span>{x.prev} → {x.n}</span><small>{x.platforms.join(' · ')}</small></button>)}
- {!d.cross?.length&&<p>No topics currently meet the threshold.</p>}
- <details><summary>Latest source checks</summary>{d.extraHealth?.map((h:any)=><p key={h.name}>{h.name} · {h.error||h.n+' fetched before time filtering'}</p>)}</details></section>
  <div className="work">
  <section className="stream"><div className="row streamhead"><h2><Radio/>{fmt(count)} results</h2><select aria-label="Sort feed" value={sort} onChange={e=>S(e.target.value)}><option>Top results</option><option>Newest</option><option>Engagement</option></select></div>
  <div className="streamtabs">{['All results','Social','Videos','News','Review'].map(k=><button key={k} className={kind===k?'sel':''} onClick={()=>choose(k)}>{k==='All results'?'All':k}</button>)}</div>
@@ -123,12 +133,12 @@ export default function Dashboard({go}:{go:(s:string)=>void}){
  {opened===x.u&&embed(x)?<iframe title="Post preview" allowFullScreen src={embed(x)}/>:x.thumb?<button className="pic" aria-label="Preview media" onClick={()=>x.kind==='Videos'&&embed(x)?O(x.u):window.open(x.u,'_blank','noopener,noreferrer')}><img loading="lazy" referrerPolicy="no-referrer" alt="" src={x.thumb}/>{x.kind==='Videos'&&<Play fill="white"/>}</button>:null}
  {opened===x.u&&<button onClick={()=>O('')}>Close player</button>}</>}
  <div className="row stats"><span>{x.total!=null?fmt(x.total)+' interactions':x.views!=null?fmt(x.views)+' views':x.kind}</span>{x.hot&&<b>Rising</b>}<span className={x.tone}>{x.tone}</span></div>
- {x.terms&&<div className="row acts">{x.pending&&<button onClick={()=>load('review',{choice:'allow',key:x.key})}>Mark reviewed</button>}<button onClick={()=>load('review',{choice:'hide',key:x.key})}>Hide</button>{x.video&&<button onClick={()=>{sessionStorage.setItem('focusClip',x.key);go('Videos')}}>Check clip</button>}</div>}
+ {x.terms&&<div className="row acts">{x.pending&&<button onClick={()=>load('review',{choice:'allow',key:x.key})}>Mark reviewed</button>}<button onClick={()=>load('review',{choice:'hide',key:x.key})}>Hide</button>{x.video&&!x.apifyAt&&<button onClick={()=>{sessionStorage.setItem('focusClip',x.key);go('Videos')}}>Check clip</button>}</div>}
  </article>})}
  {limit<count&&<button className="more" onClick={()=>M(limit+40)}>Load more results</button>}</div></section>
  <div className="analytics">
  <section className="brief"><h2><Activity/>Trend summary</h2><p>{busy&&!at?'Reading the latest sample…':summary} {period>=6&&negative.latest.n>0&&negative.prior.n>0&&<>Negative language {negative.delta===0?'held steady':(negative.delta>0?'rose':'fell')+' by '+Math.abs(negative.delta)+' percentage points'}.</>}</p><Risk key={counts.join()} counts={counts} go={go} connected={d.videos?.configured?.includes('Gemini')}/></section>
- <div className="tiles">{[['Mentions',count,MessageSquare,'All results'],['Interactions',eng.length?fmt(interactions):'—',Heart,'Social'],['Rising posts',rising.length,TrendingUp,'Rising'],['Needs review',flagged.length,ShieldAlert,'Review']].map(([name,n,Icon,k]:any,i)=><button key={k} onClick={()=>i===1?C('Interactions'):choose(k)}><span><Icon/>{name}</span><b>{n}</b><small>{[names.length+' authors & outlets',eng.length+' measured posts','Social signals','Awaiting a decision'][i]}</small></button>)}</div>
+
  <div className="duo"><section><div className="row"><h2><ChartNoAxesCombined/>{chart} trend</h2><select value={chart} aria-label="Trend metric" onChange={e=>C(e.target.value)}><option>Mentions</option><option>Interactions</option><option>Sentiment</option></select></div>
  <Plot bins={bins} lines={chart==='Mentions'?['Social','Videos','News']:chart==='Interactions'?['interactions']:['Positive','Negative','Neutral']}/><small>By publication time · PKT</small></section>
  <section><h2><Activity/>Sentiment</h2><div className="donut" style={{background:count?'conic-gradient(#15ac8a '+pct(tones[0].n)+'%,#cad8de 0 '+(100-pct(tones[2].n))+'%,#e65a6c 0)':'#e6ecef'}}><div><b>{count}</b><small>Mentions</small></div></div>
@@ -143,16 +153,18 @@ export default function Dashboard({go}:{go:(s:string)=>void}){
  {[[channels,'Source mix',Globe2,F],[names,'Top authors & outlets',Users,G],[countBy(rows,'terms').filter(([s]:any)=>!s.startsWith('#')),'Emerging phrases',MessageSquare,lookup]].map(([series,title,Icon,fn]:any)=><section key={title}><h2><Icon/>{title}</h2>
  {series.slice(0,5).map(([s,n]:any)=><button className="rankline" key={s} onClick={()=>fn(s)}><strong>{s}</strong><span className="btrack"><b style={{width:(100*n/series[0][1])+'%'}}/></span><b>{n}</b></button>)}
  {!series.length&&<p>No matching results.</p>}</section>)}
- <section><h2><Users/>Share of voice</h2><small>Compare up to six brands or terms across your filtered results.</small><input aria-label="Competitor terms" placeholder="Separate names with commas" value={terms} onChange={e=>{U(e.target.value);localStorage.setItem('pulseCompare',e.target.value)}}/>
- {tracked.map((x,i)=><button className="rankline" key={i} onClick={()=>lookup(x.s)}><strong>{x.s}</strong><span>{x.n} hits</span><b>{totalTracked?Math.round(x.n/totalTracked*100):0}%</b></button>)}
- <small>Share of all term matches. A post can match several terms.</small></section>
- <section><h2><Bell/>Alert rules</h2><small>{d.social?.connected?'Telegram paired':'Telegram not connected'} · {d.status?.delivery||'Waiting for scan'}</small>
- {d.rule&&<form key={JSON.stringify(d.rule)} onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);load('shiftRule',{enabled:f.has('enabled'),min:Number(f.get('min')),points:Number(f.get('points'))})}}>
- <label><input type="checkbox" name="enabled" defaultChecked={d.rule.enabled}/>Negative sentiment alerts</label>
- <label>Increase in percentage points<input type="number" min="1" max="100" name="points" required defaultValue={d.rule.points}/></label>
- <label>Minimum posts per 3h period<input type="number" min="2" max="500" name="min" required defaultValue={d.rule.min}/></label>
- <button className="outline" disabled={busy}>Save rule</button></form>}
- <button className="jump" onClick={()=>go('Alerts')}>Telegram settings <ChevronRight/></button></section>
+ <section className="outlook">
+ <h2><TrendingUp/>Likely to trend in Pakistan</h2>
+ <small>All monitored sources · 3 hours vs previous 3 · {stamp(scanAt)} PKT</small>
+ {!scanAt?<p>Waiting for scan data.</p>:Date.now()-scanAt>2*H?<p>Scan data is over two hours old. Refresh before assessing new trends.</p>:predictions.length?predictions.map((g:any,i:number)=><details key={g.label}>
+ <summary><span className="outNum">{i+1}</span><div><strong dir="auto">{g.label}</strong>
+ <small>{g.authors} authors or outlets · {[...g.platforms,...g.badges].join(' · ')}</small></div>
+ <div className="outCount"><b>{g.prev} → {g.n}</b><small>mentions</small></div><ChevronDown size={16}/></summary>
+ {g.posts.slice(0,6).map((x:any)=><a key={x.u} href={x.u} target="_blank" rel="noreferrer">
+ <small>{x.author} · {stamp(x.d,true)} PKT</small><span dir="auto">{x.title}</span></a>)}
+ </details>):<p>No emerging topic has enough recent evidence yet.</p>}
+ <small>Early estimate · At least 3 distinct mentions, 2 authors or outlets, 50% growth or a new topic, and activity in the last hour.</small>
+ </section>
  <section><h2><ShieldAlert/>Safety &amp; access</h2>
  <small>Across the latest scans · {d.videos?.configured?.includes('Gemini')?'Gemini connected':'AI review off'}</small>
  {[[d.videos?.rows?.length,'Video links','Videos'],[d.restricted?.length,'Restriction records','Restricted'],[d.status?.measurements,'OONI measurements','Access']].map(([n,label,k])=><button key={k} className="rankline" onClick={()=>go(k)}><strong>{label}</strong><b>{n??'—'}</b><ChevronRight/></button>)}
@@ -161,6 +173,7 @@ export default function Dashboard({go}:{go:(s:string)=>void}){
  <section className="reports"><button className="mobileexport" disabled={!count} onClick={()=>exportRows(rows)}>Export CSV</button><h2><Newspaper/>Latest news &amp; search signals</h2><div className="cloud">{d.news?.groups?.slice(0,8).map((x:any)=><button key={x.key} onClick={()=>{reset();Q(x.label);window.scrollTo(0,0)}}>{x.label} <b>{x.stage}</b></button>)}</div>
  <div className="row">{[['Insights','Topic history'],['Overview','News coverage'],['Radar','Google Trends & News'],['Social','Social feeds'],['YouTube','YouTube'],['Wikipedia','Wikipedia'],['Saved','Saved news'],['Sources','Source health']].map(([key,name])=><button onClick={()=>go(key)} key={key}>{name}</button>)}</div></section>
  <small className="foot">Pakistan-related public posts and sampled news. Engagement counts are global. Sentiment is a keyword estimate. Shared links show the sharing account. {d.social?.failed?.length||d.status?.issues?.length?'Some feeds are unavailable. Check source health.':''}</small>
+ </>}
  </main></div>
 }
 

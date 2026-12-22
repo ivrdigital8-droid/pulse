@@ -1,10 +1,10 @@
-# Lafzh Pulse · Sites export
+# IdeationPulse · Sites export
 
-Sites version 16, source commit 764dda53f9c143ba3854110290504dbea222f0d4. The original tracked files are at the repository root. This note documents the external scheduler.
+The repository includes the current dashboard, publisher comparison, creator monitoring and alert code. The scheduler and credentials are managed separately.
 
 ## Deployment
 
-- React UI and source filters live in app/. The server entry is worker/index.ts. The dashboard and monitoring endpoints expect a private, authenticated deployment. Keep management routes protected.
+- React UI and source filters live in app/. The server entry is worker/index.ts. The dashboard, /trends/briefing/run and monitoring endpoints expect a private, authenticated deployment. Keep management routes protected.
 - Use the checked-in lockfile, Node 22.13+ and the package scripts. Run npm ci, then npm run build. The Sites manifest is .openai/hosting.json. Review the target project before publishing elsewhere.
 - Bind a D1 database as DB and apply drizzle/0000_steady_mandarin.sql to a new database once. See db/schema.ts.
 - Set RADAR_STORE_KEY as a server secret using 32 random bytes encoded as base64. Keep the original key securely backed up for any existing encrypted state. Use the private dashboard to configure provider credentials and pair Telegram through Set up alerts. Database contents, private settings, access tokens and login sessions are excluded.

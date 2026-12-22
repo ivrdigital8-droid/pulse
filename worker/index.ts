@@ -6,6 +6,7 @@ import type { ConnectorBinding } from "../lib/connector-contract.mjs";
 
 const worker = {
   fetch(request: Request, env: Cloudflare.Env, ctx: ExecutionContext<{ CONNECTORS?: ConnectorBinding }>) {
+    if(new URL(request.url).pathname==="/trends/briefing/run") return monitor(request,env);
     if(new URL(request.url).pathname.startsWith("/feed/")) return collect(request,env);
     if(new URL(request.url).pathname.startsWith("/monitor/")) return monitor(request,env);
     let binding = ctx.props?.CONNECTORS;

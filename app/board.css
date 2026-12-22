@@ -32,3 +32,97 @@
 .board .sourceMenu span{display:grid;place-items:center;color:white;border-radius:50%;font-size:12px;width:23px;height:23px;font-weight:700}
 .board .crossBox{margin:0 0 16px;background:#fff;padding:16px;border-radius:14px;border:1px solid var(--line)}.board .crossBox button{display:flex;flex-wrap:wrap;gap:9px;padding:10px 0;text-align:left}.board .crossBox summary{cursor:pointer;font-size:13px;color:#276c74;margin-top:8px}
 @media(max-width:900px){.board .sourceMenu{left:-10px;right:auto}}
+.board{background:#f3f6fa;color:#172b43;--line:#dde5ed;font-family:Inter,system-ui,sans-serif}
+.board .shell{width:94%;max-width:1540px}.board header{background:#10253b;color:#fff;border:0}
+.board .topbar{height:68px}.board header strong,.board header button{color:white}.board header strong span{color:#51d6c4}.board .country{color:#ccdae6;border-color:#456076}.board header .outline{color:#e7f2fa;background:#19364f;border-color:#38546a}.board header .refresh{background:#37d1b4;color:#092d37;border:0}.board header .refresh:hover{background:#9af3df;color:#11293c}
+.board .bt{margin:24px 0 14px}.board h1{font-size:clamp(23px,2vw,32px);font-weight:710;letter-spacing:-.9px}.board .deskTabs,.board .metaSwitch{display:flex;align-items:center;gap:22px;border-bottom:1px solid #d3dfe9;margin-bottom:18px;overflow:auto}
+.board .deskTabs button,.board .metaSwitch button{padding:13px 2px;border-bottom:3px solid transparent;color:#56697d;white-space:nowrap;font-size:14px}.board .deskTabs button[aria-pressed=true],.board .metaSwitch button[aria-pressed=true]{color:#00796f;border-color:#009987}.board .deskTabs b,.board .metaSwitch b{background:#def4ee;color:#10766b;border-radius:12px;font-size:12px;padding:2px 7px;margin-left:5px}
+.board .tiles{margin-bottom:14px;gap:16px}.board section,.board .tiles button,.board .finder{border-radius:13px;box-shadow:0 3px 10px #122f4905}.board .tiles button{padding:18px 20px}.board .tiles span{font-weight:600;font-size:14px;justify-content:space-between}.board .tiles b{font-size:30px;line-height:1.2}.board .tiles button svg{width:21px;height:21px}
+.board .networkStrip,.board .metaGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:16px}.board .networkStrip button,.board .metaItem{border:1px solid var(--line);border-radius:12px;background:#fff;display:flex;align-items:center;gap:12px;padding:15px;text-align:left;color:#152d42;min-width:0}
+.board .networkStrip button:hover,.board .metaItem:hover{border-color:#49aa9d;background:#fafffe}
+.board .networkStrip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;color:#42566a;font-weight:400;flex:1;min-width:0}.board .networkStrip small,.board .metaItem small{display:block;white-space:nowrap;font-size:12px;font-weight:450}
+.board .Instagram,.board .Facebook{background:linear-gradient(135deg,#704bdf,#da3478,#ed8d3b);color:white;border-radius:11px;display:grid;place-items:center;width:36px;height:36px;font-size:15px;font-weight:750;flex:none}.board .Facebook{background:#1967df;font-size:22px}
+.board .metaHead,.board .metaFeed form{flex-wrap:wrap}.board .metaHead select{margin-left:auto}.board .metaSwitch small{margin-left:auto;white-space:nowrap}.board .metaGrid{grid-template-columns:repeat(auto-fit,minmax(min(305px,100%),1fr));margin-top:16px}.board .metaItem{display:block;text-decoration:none;padding:18px;overflow-wrap:anywhere}.board .metaItem .row svg{margin-left:auto}.board .metaItem p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;height:79px;color:#253d50}.board .metaItem footer{background:transparent;display:flex;align-items:center;gap:6px;color:#537086;font-size:13px;margin-top:15px;border-top:1px solid var(--line);padding:12px 0 0}
+.board .metaFeed summary{display:flex;gap:8px;align-items:center;cursor:pointer;color:#17756f;font-weight:600;margin-top:15px}.board .metaFeed form{margin-top:15px}.board .metaFeed input[type=password]{padding:10px;border:1px solid var(--line);border-radius:9px}.board .metaFeed .cloud button[aria-pressed=true]{background:#126961;color:white}
+.board .crossBox{padding:14px 18px;margin-bottom:16px}.board .crossBox h2{font-size:16px;margin-bottom:5px}.board .brief{background:#f8fcff;border-color:#d7e4f2}.board .brief h2,.board .brief svg{color:#225c88}
+@media(max-width:900px){.board .networkStrip{grid-template-columns:1fr}.board .tiles{gap:9px}.board .tiles button{padding:13px}.board .deskTabs,.board .metaSwitch{gap:15px}.board .metaHead select{margin-left:0}.board .metaSwitch{flex-wrap:wrap;gap:10px}.board .metaSwitch small{margin:0 0 8px}}
+@media(max-width:675px){.board .topbar{height:auto}.board .networkStrip button{padding:11px;gap:9px}.board .networkStrip button>small{display:none}.board .tiles span{font-size:12px}.board .tiles b{font-size:24px}.board .tiles svg{display:none}.board .metaItem small{white-space:normal}}
+.board .metaMini{width:60px;height:64px;object-fit:cover;border-radius:9px}
+.board .metaItem .row a{display:inline-flex;align-items:center;gap:4px;margin-left:auto;font-size:13px;color:#007569}
+.board .metaPreview{margin:16px 0 10px;background:#102434;border-radius:12px;overflow:hidden}
+.board .metaPreview button:first-child,.board .metaPreview video{display:flex;align-items:center;justify-content:center;width:100%;height:clamp(260px,28vw,390px);position:relative;background:#102434;color:white;padding:0;border:0;flex-direction:column;gap:16px}
+.board .metaPreview img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.board .metaPreview button span{position:relative;display:grid;place-items:center;width:58px;height:58px;padding-left:3px;border-radius:50%;background:#0d203bc9;border:2px solid white;color:white}
+.board .metaPreview button:hover span{background:#007569}
+.board .metaPreview iframe{display:block;width:100%;height:500px;border:none;background:white}
+.board .metaPreview button.closePlayer{width:100%;background:#19384e;color:white;border:none;border-radius:0}
+@media(max-width:540px){.board .metaPreview button:first-child,.board .metaPreview video{height:370px}.board .metaMini{width:43px;height:51px}}
+.board .pkTopics{margin:15px 0 18px;padding:16px;background:#fff;border:1px solid var(--line);border-radius:14px}
+.board .pkTopics h2{font-size:18px;margin:0}
+.board .pkTopics>div:nth-child(2){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:10px;margin:12px 0}
+.board .pkTopics button[aria-pressed]{display:grid;text-align:left;gap:5px;padding:12px;border-radius:10px;background:#f5f9fc;color:#173550;border:1px solid #dfebf2;white-space:normal;overflow-wrap:anywhere;height:auto}
+.board .pkTopics button[aria-pressed]:hover,.board .pkTopics button[aria-pressed=true]{background:#e5f9f5;border-color:#159486}
+.board .pkTopics button span{font-size:12px;color:#046b64}
+.board .pkTopics small{font-size:12px;font-weight:400}
+.board .below .outlook{grid-column:span 2;border-top:3px solid #0e938a;background:linear-gradient(135deg,#edfafa,#fff 62%);min-width:0}
+.board .outlook details{padding:0;border:0;border-top:1px solid #d8e8e8;margin:10px 0;background:transparent}
+.board .outlook summary{display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none;padding:12px 0 4px;color:#123450}
+.board .outlook summary div{min-width:0;overflow-wrap:anywhere}
+.board .outlook small{display:block;font-size:12px;line-height:1.5;color:#506778;font-weight:450}
+.board .outNum{border-radius:9px;background:#d3f3ee;color:#006960;padding:6px 10px;font-weight:700}
+.board .outCount{margin-left:auto;text-align:right;white-space:nowrap;color:#00756c;flex-shrink:0}
+.board .outlook details[open] summary svg{transform:rotate(180deg)}
+.board .outlook details a{display:block;padding:9px 12px;border-left:2px solid #41afa1;text-decoration:none;font-size:14px;color:#183950;overflow-wrap:anywhere}
+.board .outlook details a:hover{background:#ecf8f8;text-decoration:underline}
+@media(max-width:675px){.board .below .outlook{grid-column:1/-1}.board .outlook summary{gap:7px}.board .outNum{display:none}}
+.board .pubDesk{margin:20px 0}
+.board .pubDesk h2{margin:0;font-size:18px}
+.board .pubDesk>.row{flex-wrap:wrap;margin-bottom:5px}
+.board .pubDesk>.row button{margin-left:auto;background:#123c53;color:white;border-radius:9px;padding:10px 14px;display:flex;align-items:center;gap:8px}
+.board .pubGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:12px;align-items:start}
+.board .pubCard{--accent:#18558c;padding:21px;background:linear-gradient(120deg,#edf5ff,#fff);border:1px solid #d5e5f3;border-radius:17px;box-shadow:0 5px 14px #16395b08;min-width:0}
+.board .pubIg{--accent:#9f3166;background:linear-gradient(120deg,#fff3f9,#effbfc);border-color:#e9dbe9}
+.board .pubCard h2,.board .pubCard summary span,.board .pubCard a{display:flex;align-items:center;gap:8px}
+.board .pubCard h2 svg,.board .pubCard summary,.board .pubCard a{color:var(--accent)}
+.board .pubCard .row b{margin-left:auto;font-size:12px;background:#fff9;color:var(--accent);padding:6px 11px;border-radius:15px}
+.board .pubCard small{font-size:13px;color:#57657a;display:block;margin:6px 0 12px}
+.board .pubCard details{margin:0;padding:0;border:none;border-top:1px solid #233a5420;background:none}
+.board .pubCard summary{padding:13px 0;cursor:pointer;font-size:14px;overflow-wrap:anywhere}
+.board .pubCard summary strong{color:#1a263b;font-size:15px}
+.board .pubCard summary span{font-size:13px;margin-top:6px}
+.board .pubCard a{padding:10px;border-radius:10px;margin:6px 0;background:#ffffffc9;text-decoration:none;font-size:14px;overflow-wrap:anywhere}
+.board .pubCard a img{width:62px;height:70px;object-fit:cover;border-radius:7px}
+.board .pubCard a svg{flex-shrink:0;margin-left:auto}
+.board .pubCard button{color:var(--accent);background:none;padding:10px 0 0;border:none}
+@media(max-width:800px){.board .pubGrid{grid-template-columns:1fr}}
+.board .bt{margin:22px 0 9px;flex-wrap:wrap}
+.board .bt h1{font-size:clamp(23px,2vw,30px);letter-spacing:-.035em}
+.board .bt select{margin-left:auto}
+.board .tiles{background:white;border:1px solid var(--line);border-radius:15px;gap:0;padding:12px 0}
+.board .tiles button{box-shadow:none;display:flex;align-items:center;justify-content:space-between;gap:9px;padding:6px clamp(12px,1.6vw,26px);border:none;border-radius:0;background:transparent}
+.board .tiles button+button{border-left:1px solid var(--line)}
+.board .tiles button:hover{background:#f0faf9}
+.board .tiles button b{margin:0;font-size:clamp(20px,1.8vw,26px);letter-spacing:-.04em}
+.board .tiles button span{justify-content:flex-start;white-space:nowrap}
+.board .tiles button svg{width:18px;height:18px}
+.board .pubDesk{margin:22px 0 18px}
+.board .pubDesk>.row button{background:transparent;color:#006e67;border:1px solid #b5d7d6;padding:7px 11px}
+.board .pubDesk>.row button:hover{background:#e4f6f3}
+.board .pubGrid{margin-top:10px}
+.board .pubCard{padding:17px 20px;background:white;box-shadow:0 2px 6px #16395b05;border-color:var(--line)}
+.board .pubCard .row b{background:#def7ef;color:#066b59}
+.board .pubCard h2{font-size:16px}
+.board .pubCard .row+small{margin:-6px 0 14px 44px;font-size:12px}
+.board .pubCard summary{font-size:13px;padding:11px 0}
+.board .pubCard summary span{padding-left:15px;font-size:12px}
+.board .pubCard summary strong{font-size:15px;font-weight:600;line-height:1.4}
+.board .pubCard details:last-of-type{float:right;border:0}
+.board .pubCard details:last-of-type[open]{float:none}
+.board .pubCard details:last-of-type summary{color:#51677b;font-weight:450}
+.board .pubCard button{font-size:13px}
+.board .finder label{flex:1;min-width:150px}
+.board .finder .outline{display:flex;align-items:center;gap:6px}
+.board .finder button svg{width:16px;height:16px}
+.board .bf{padding:14px;background:white;border:1px solid var(--line);border-radius:12px;gap:9px}
+@media(max-width:980px){.board .tiles{grid-template-columns:1fr 1fr;row-gap:10px}.board .tiles button:nth-child(3){border:0}}
+@media(max-width:600px){.board .bt select{font-size:13px;padding:8px;margin:0}.board .finder label{min-width:100%}.board .tiles button{align-items:flex-start;flex-direction:column;gap:3px}.board .tiles button span{font-size:13px}.board .pubCard details:last-of-type{float:none}.board .pubCard .row+small{margin:6px 0 10px}.board .pubCard{padding:15px}.board .pubCard summary strong{font-size:14px}}

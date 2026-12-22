@@ -74,7 +74,7 @@ export default function Videos({alerts,restricted}:{alerts:()=>void,restricted:(
  <button onClick={alerts}>Telegram {data.connected?'connected':'setup'}</button>
  <button className="refresh" disabled={!!busy} onClick={()=>run('loading',async()=>{await load(true);S('Showing the latest scan. Results are cached for five minutes.')})}><RefreshCw className={busy==='loading'?'spin':''}/>Refresh videos</button></div>
  <section className="aitools"><details id="gemini"><summary>AI video &amp; audio review · {data.configured?.includes('Gemini')?'Connected':'Set up Gemini'}</summary>
- <p>Gemini 3.1 Flash-Lite samples footage and listens to sound. It can miss brief events or misunderstand speech. Verify every flag. Only share permitted, non-sensitive clips with no personal or confidential information. Google may use free-tier submissions for training and human review. Lafzh Pulse saves the finding, not the file.</p>
+ <p>Gemini 3.1 Flash-Lite samples footage and listens to sound. It can miss brief events or misunderstand speech. Verify every flag. Only share permitted, non-sensitive clips with no personal or confidential information. Google may use free-tier submissions for training and human review. IdeationPulse saves the finding, not the file.</p>
  {data.configured?.includes('Gemini')?<button disabled={!!busy} onClick={()=>connect('')}>Disconnect and cancel queued scans</button>:<form onSubmit={e=>{e.preventDefault();const f=e.currentTarget;connect(String(new FormData(f).get('token')).trim());f.reset()}}>
  <a target="_blank" rel="noreferrer" href="https://aistudio.google.com/apikey">Get a Gemini key</a>
  <input required type="password" name="token" autoComplete="off" placeholder="Gemini API key" aria-label="Gemini key"/>

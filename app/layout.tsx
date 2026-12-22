@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Lafzh Pulse | Pakistan",
+  title: "IdeationPulse | Pakistan",
   description: "News coverage across Pakistan",
 };
 
