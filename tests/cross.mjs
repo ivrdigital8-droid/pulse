@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict'
+import {cross,digestCross} from '../lib/cross.mjs'
+const now=Date.now()
+const rows=['X','X posts','YouTube','YouTube comments'].map((platform,i)=>({platform,title:'sample news '+i,u:'https://example.org/'+i,author:'a'+i,terms:['#KarachiRain'],d:now-100}))
+const result=cross(rows,[],now)
+assert.equal(result.length,1)
+assert.deepEqual(result[0].platforms,['X','YouTube'])
+assert.equal(cross(rows.map(x=>({...x,platform:'X'})),[],now).length,0)
+assert.equal(cross(rows.map(x=>({...x,title:'all identical'})),[],now).length,0)
+assert.equal(cross(rows.map(x=>({...x,decision:'hide'})),[],now).length,0)
+const alert=digestCross(result,[],[],now,{})
+assert.equal(alert.keys.length,1)
+assert.equal(digestCross(result,result,[],now,{}).keys.length,0)
+assert.equal(digestCross(result,result,alert.pending,now,{}).keys.length,1)
+assert.equal(digestCross(result,[],alert.pending,now,{[alert.keys[0]]:now}).keys.length,0)
+console.log('Cross-platform checks passed')

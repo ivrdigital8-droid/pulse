@@ -1,0 +1,15 @@
+import {combine,matches,graph,shiftAlert,pulses,H} from '../lib/board.mjs'
+import assert from 'node:assert/strict'
+const at=Date.now()
+const posts=[0,1,2,3,4,5].map(i=>({u:'https://example.org/'+i,author:'user'+i,key:'k'+i,d:at-i*H,title:i<3?'attack in Lahore':'rain in Lahore',terms:['#rain']}))
+const rows=combine({social:{rows:posts},videos:{rows:[posts[0]]}})
+assert.equal(rows.length,6)
+assert.equal(graph(rows,at,6).reduce((n,x)=>n+x.n,0),6)
+assert(matches(rows[0],'attack AND (lahore)'.replace(/[()]/g,'')))
+assert(!matches(rows[0],'attack AND -lahore'))
+assert.equal(shiftAlert({posts},{},{enabled:true,min:3,points:30},{},at,'dashboard').includes('100%'),true)
+assert(!shiftAlert({posts},{},{enabled:false,min:3,points:30},{},at,'dashboard'))
+assert(!shiftAlert({posts},{},{enabled:true,min:3,points:30},{'tone-shift':at},at,'dashboard'))
+assert.equal(pulses(rows,at)[0].n,3)
+assert.equal(combine({social:{rows:[{...posts[0],decision:'hide'}]},videos:{rows:[posts[0]]}}).length,0)
+console.log('Board tests passed')
