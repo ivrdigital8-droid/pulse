@@ -9,6 +9,7 @@ Sites version 16, source commit 764dda53f9c143ba3854110290504dbea222f0d4. The or
 - Bind a D1 database as DB and apply drizzle/0000_steady_mandarin.sql to a new database once. See db/schema.ts.
 - Set RADAR_STORE_KEY as a server secret using 32 random bytes encoded as base64. Keep the original key securely backed up for any existing encrypted state. Use the private dashboard to configure provider credentials and pair Telegram through Set up alerts. Database contents, private settings, access tokens and login sessions are excluded.
 - See lib/monitor.mjs for orchestration, Telegram pairing, alert delivery and deduplication. See lib/hourly.mjs, lib/cross.mjs and lib/xtrends.mjs for hourly video checks, cross-platform signals and X trends. Run node --test tests/*.mjs for the offline tests.
+- See lib/apifyTrends.mjs for Instagram and Facebook hashtag samples fetched through Apify. Connect an Apify API token in the dashboard panel. Refreshes are manual, start two paid actor runs (about $0.30 of Apify credit) and are limited to one every six hours. The hourly scan does not call Apify.
 
 ## Existing external hourly trigger
 

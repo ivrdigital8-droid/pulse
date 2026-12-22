@@ -1,5 +1,6 @@
 import SourceFilter from './SourceFilter'
 import XTrends from "./XTrends"
+import MetaTrends from "./MetaTrends"
 import {useEffect,useMemo,useRef,useState} from 'react'
 import {Activity,Search,Download,RefreshCw,SlidersHorizontal,Bell,ChartNoAxesCombined,TrendingUp,MessageSquare,ShieldAlert,Hash,Users,Globe2,Video,Heart,ExternalLink,Radio,ChevronRight,Play,Bookmark,Eye,Newspaper,ChevronDown,Clock3,Check,Ellipsis,Settings2} from 'lucide-react'
 import {combine,countBy,graph,H,matches,pulses,changes} from '../lib/board.mjs'
@@ -94,6 +95,7 @@ export default function Dashboard({go}:{go:(s:string)=>void}){
  <Hourly d={d} refresh={()=>load()} alerts={()=>go("Alerts")}/>
  <ClipFetch done={name=>{P(24);F(name);K("Videos");G("");Q("");T("All tones");L("All scripts");load()}}/>
  <XTrends data={d.xTrends} enabled={!!d.videos?.configured?.includes("HourlyX")}/>
+ <MetaTrends data={d.metaTrends} enabled={!!d.videos?.configured?.includes("Apify")} api={api} refresh={()=>load('poll')}/>
  <Charts chart={d.chart||[]} clips={all}/>
  <div className="finder"><label><Search/><input type="search" placeholder="Search keywords, hashtags or authors" value={q} onChange={e=>Q(e.target.value)} aria-label="Search results"/></label>
  <SourceFilter counts={sourceCounts} value={platform} apply={setPlatform}/>
